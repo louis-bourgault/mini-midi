@@ -16,7 +16,7 @@ var displayInitialised bool = false
 func initDisplay() {
 	i2c := machine.I2C0
 	err := i2c.Configure(machine.I2CConfig{
-		Frequency: 40 * machine.KHz,
+		Frequency: 400 * machine.KHz,
 		SDA:       machine.GP4,
 		SCL:       machine.GP5, //check these
 	})
@@ -75,13 +75,17 @@ func displayLoop() {
 		lastChangedEncoderMutex.RUnlock()
 		encodersMutex.RUnlock()
 
+		println("display loop finished checking")
+
 		if changedEncoder >= 0 && changedEncoder < len(encoders) {
 			display.ClearDisplay()
 			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "Encoder "+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
 			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 20, "Position: "+strconv.Itoa(position), color.RGBA{255, 255, 255, 255})
+			println("displaying encoder", changedEncoder+1, "position", position)
 		} else {
 			display.ClearDisplay()
 			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "No encoder changed", color.RGBA{255, 255, 255, 255})
+			println("displaying no encoder changed")
 		}
 		display.Display()
 	}
