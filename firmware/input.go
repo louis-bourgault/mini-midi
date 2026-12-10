@@ -2,18 +2,20 @@ package main
 
 import (
 	"machine"
+	"sync"
 )
 
 var encodersInitialised bool = false
 
 type Encoder struct {
-	switchPin machine.Pin
-	APin      machine.Pin
-	BPin      machine.Pin
-	APrev     bool
-	BPrev     bool
-	Position  int
-	Pressed   bool
+	switchPin   machine.Pin
+	APin        machine.Pin
+	BPin        machine.Pin
+	APrev       bool
+	BPrev       bool
+	QuarterStep int8
+	Position    int
+	Pressed     bool
 }
 
 var encoders [8]Encoder = [8]Encoder{
@@ -27,10 +29,102 @@ var encoders [8]Encoder = [8]Encoder{
 	{APin: machine.GP16, BPin: machine.GP17, switchPin: machine.GP28},
 }
 
+var encodersMutex = sync.RWMutex{}
+
+var lastChangedEncoder int = -1 //should be -1, just to test
+var lastChangedEncoderMutex = sync.RWMutex{}
+
+var quadratureTransitions = [16]int8{
+	0, 1, -1, 0,
+	-1, 0, 0, 1,
+	1, 0, 0, -1,
+	0, -1, 1, 0,
+}
+
 func initEncoders() {
+	encodersMutex.Lock()
+	defer encodersMutex.Unlock()
 	for i := 0; i < len(encoders); i++ {
-		encoders[i].APin.Configure(machine.PinConfig{Mode: machine.PinInput})
-		encoders[i].BPin.Configure(machine.PinConfig{Mode: machine.PinInput})
+		encoders[i].APin.Configure(machine.PinConfig{Mode: machine.PinInputPullup})
+		encoders[i].BPin.Configure(machine.PinConfig{Mode: machine.PinInputPullup})
 		encoders[i].switchPin.Configure(machine.PinConfig{Mode: machine.PinInputPullup})
+		encoders[i].APrev = encoders[i].APin.Get()
+		encoders[i].BPrev = encoders[i].BPin.Get()
+		if encoders[i].Position < 1 {
+			encoders[i].Position = 1
+		}
+	}
+}
+
+func updateEncoders() {
+	//runs every loop
+	type change struct {
+		index    int
+		position int
+		pressed  bool
+	}
+	var changes [8]change
+	changeCount := 0
+
+	encodersMutex.Lock()
+
+	for i := 0; i < len(encoders); i++ {
+		aState := encoders[i].APin.Get()
+		bState := encoders[i].BPin.Get()
+		switchState := !encoders[i].switchPin.Get() //invert because pullup
+
+		if aState != encoders[i].APrev || bState != encoders[i].BPrev || switchState != encoders[i].Pressed {
+			previousState := uint8(0)
+			if encoders[i].APrev {
+				previousState |= 2
+			}
+			if encoders[i].BPrev {
+				previousState |= 1
+			}
+			currentState := uint8(0)
+			if aState {
+				currentState |= 2
+			}
+			if bState {
+				currentState |= 1
+			}
+
+			if previousState^currentState == 3 {
+				encoders[i].QuarterStep = 0
+			} else {
+				encoders[i].QuarterStep += quadratureTransitions[previousState*4+currentState]
+				if encoders[i].QuarterStep >= 4 {
+					if encoders[i].Position < 127 {
+						encoders[i].Position++
+					}
+					encoders[i].QuarterStep -= 4
+				} else if encoders[i].QuarterStep <= -4 {
+					if encoders[i].Position > 1 {
+						encoders[i].Position--
+					}
+					encoders[i].QuarterStep += 4
+				}
+			}
+
+			encoders[i].APrev = aState
+			encoders[i].BPrev = bState
+			encoders[i].Pressed = switchState
+
+			lastChangedEncoderMutex.Lock()
+			lastChangedEncoder = i
+			lastChangedEncoderMutex.Unlock()
+
+			changes[changeCount] = change{
+				index:    i,
+				position: encoders[i].Position,
+				pressed:  encoders[i].Pressed,
+			}
+			changeCount++
+		}
+	}
+	encodersMutex.Unlock()
+
+	for _, changed := range changes[:changeCount] {
+		println("Encoder", changed.index+1, "changed. Position:", changed.position, "Pressed:", changed.pressed)
 	}
 }

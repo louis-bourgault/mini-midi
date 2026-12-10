@@ -3,8 +3,11 @@ package main
 import (
 	"image/color"
 	"machine"
+	"strconv"
+	"time"
 
 	"tinygo.org/x/drivers/ssd1306"
+	"tinygo.org/x/tinyfont"
 )
 
 var display *ssd1306.Device
@@ -32,7 +35,6 @@ func initDisplay() {
 	display.ClearDisplay()
 
 }
-
 func fillWhite() {
 	if !displayInitialised {
 		return
@@ -49,4 +51,38 @@ func fillWhite() {
 	}
 	display.Display()
 	println("displaying finished")
+}
+
+func displayLoop() {
+	machine.AssignCore(1)
+
+	if !displayInitialised {
+		return
+	}
+	//this is a goroutine to manage the display. its tasks are to get state details from the encoders struct and display it, as well as settings and various other things.
+	//detials are read only from
+
+	for {
+		time.Sleep(100 * time.Millisecond) //update every 100ms
+
+		encodersMutex.RLock()
+		lastChangedEncoderMutex.RLock()
+		changedEncoder := lastChangedEncoder
+		position := 0
+		if changedEncoder >= 0 && changedEncoder < len(encoders) {
+			position = encoders[changedEncoder].Position
+		}
+		lastChangedEncoderMutex.RUnlock()
+		encodersMutex.RUnlock()
+
+		if changedEncoder >= 0 && changedEncoder < len(encoders) {
+			display.ClearDisplay()
+			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "Encoder "+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
+			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 20, "Position: "+strconv.Itoa(position), color.RGBA{255, 255, 255, 255})
+		} else {
+			display.ClearDisplay()
+			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "No encoder changed", color.RGBA{255, 255, 255, 255})
+		}
+		display.Display()
+	}
 }
