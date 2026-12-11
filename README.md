@@ -26,6 +26,27 @@ There's also a 3d printed case, designed in Fusion 360
 - solder the Pico, using standoffs, underneath the board, with the USB C port facing to the left of the board
 - finally, solder the screen to the top side of the board on the opposite side to the pico
 
+I'm not sure whether the board has some problems, my solder joints are bad, or I burnt something by overheating it with a hot iron, but one of my pins wasn't registering on the pico.
+
+ I would highly reccomend you check all of the joints on the Pico board with a multimeter **BEFORE** you solder the screen, as it makes it impossible to access some of the joints. Because I didn't do this, I had to solder a bodge wire going from one of the encoders to the Pico pin for it, bypassing the PCB. It's fine, but doesn't look great.
+
+## Firmware
+This project uses TinyGo, a version of Go made for embedded systems with constrained resources. It uses the exact same syntax as go, but with a different compiler, which you'll have to install for your operating system (it's on homebrew if you're on mac, on linux check your package manager and on windows there's an installer).
+
+The RP2040 has 2 32-bit ARM Cortex M0+ cores, running at 133Mhz (overclocking is possible, but not done on this project). The main core handles the USB stack and manages the encoder state, and runs at 1000Hz to do this. The display runs on the second core to not clog up the first one with I2C transactions.
+
+To build and flash (assuming tinygo is on your PATH):
+
+```zsh
+cd firmware
+tinygo flash -target=pico -scheduler=cores .
+```
+
+Another thing that I ran into is that VS Code Intellisense can get a bit annoyed with tinygo specific imports and functions like `machine` for GPIOs. Install the Tinygo extention from the marketplace, and then on the bottom toolbar of the editor click on Tinygo and set the target board to Pico. It writes some stuff to your `.vscode/settings.json` to make the Go language server behave nicely
+
 ## Gallery
 ![The soldered board](/img/soldered.jpeg)
 This is the board before being placed in the case, with all the parts soldered on. Note that the Pico is not visible, although you can see solder blobs from its pin headers poking up underneath the screen. This is to save space on the board. The USB C connector is underneath.
+
+## AI Disclosure
+Minimal AI was used in the design of this system. Hardware design was entirely without AI, and for software AI was used minimally for debugging input handling with the EC11 encoder protocol. The rest of the code is all me - look at how janky it is, do you think Claude would write code this badly structured?
