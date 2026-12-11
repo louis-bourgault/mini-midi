@@ -8,10 +8,12 @@ import (
 
 	"tinygo.org/x/drivers/ssd1306"
 	"tinygo.org/x/tinyfont"
+	"tinygo.org/x/tinyfont/freemono"
 )
 
 var display *ssd1306.Device
 var displayInitialised bool = false
+var lastDisplayedEncoder Encoder
 
 func initDisplay() {
 
@@ -65,7 +67,7 @@ func displayLoop() {
 	//detials are read only from
 
 	for {
-		time.Sleep(100 * time.Millisecond) //update every 100ms
+		time.Sleep(200 * time.Millisecond) //update every 100ms
 
 		encodersMutex.RLock()
 		lastChangedEncoderMutex.RLock()
@@ -80,15 +82,24 @@ func displayLoop() {
 		// println("display loop finished checking")
 
 		if changedEncoder >= 0 && changedEncoder < len(encoders) {
-			display.ClearDisplay()
-			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "Encoder "+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
-			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 20, "Position: "+strconv.Itoa(position), color.RGBA{255, 255, 255, 255})
+			if lastDisplayedEncoder != encoders[changedEncoder] {
+				// display.ClearDisplay()
+				display.ClearDisplay()
+				tinyfont.WriteLine(display, &freemono.Regular12pt7b, 0, 25, "E"+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
+				tinyfont.WriteLine(display, &freemono.Regular12pt7b, 64, 25, strconv.Itoa(position), color.RGBA{255, 255, 255, 255})
+				display.FillRectangle(0, 48, 128, 10, color.RGBA{255, 255, 255, 255})
+				barWidth := int16(position) * 64 / 127
+				display.FillRectangle(1, 49, barWidth, 8, color.RGBA{0, 0, 0, 255})
+				lastDisplayedEncoder = encoders[changedEncoder]
+				display.Display()
+
+			}
 			// println("displaying encoder", changedEncoder+1, "position", position)
 		} else {
-			display.ClearDisplay()
-			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "No encoder changed", color.RGBA{255, 255, 255, 255})
+			// display.ClearDisplay()
+			// display.Display()
+			// tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "No encoder changed", color.RGBA{255, 255, 255, 255})
 			// println("displaying no encoder changed")
 		}
-		display.Display()
 	}
 }

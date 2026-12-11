@@ -1,0 +1,8 @@
+{
+    "go.toolsEnvVars": {
+        "GOOS": "linux",
+        "GOARCH": "arm",
+        "GOROOT": "/Users/louisb/Library/Caches/tinygo/goroot-fd93eecbd9f5c982f6ca87f31bd371f695d1770a4f10433e49e5dc9bda322db7",
+        "GOFLAGS": "-tags=cortexm,baremetal,linux,arm,rp2040,machine.uart,machine.spi,machine.i2c,machine.watchdog,machine.flash,rp,pico,tinygo,purego,osusergo,math_big_pure_go,gc.conservative,scheduler.tasks,tinygo.unwind.setjmp,serial.usb,tinygo.unicore"
+    }
+}

@@ -56,13 +56,14 @@ func initEncoders() {
 	}
 }
 
+type change struct {
+	index    int
+	position int
+	pressed  bool
+}
+
 func updateEncoders() {
 	//runs every loop
-	type change struct {
-		index    int
-		position int
-		pressed  bool
-	}
 	var changes [8]change
 	changeCount := 0
 
@@ -123,6 +124,8 @@ func updateEncoders() {
 		}
 	}
 	encodersMutex.Unlock()
+
+	updateMidi(changes[:changeCount])
 
 	// for _, changed := range changes[:changeCount] {
 	// println("Encoder", changed.index+1, "changed. Position:", changed.position, "Pressed:", changed.pressed)
