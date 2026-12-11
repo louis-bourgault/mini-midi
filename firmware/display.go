@@ -81,25 +81,32 @@ func displayLoop() {
 
 		// println("display loop finished checking")
 
-		if changedEncoder >= 0 && changedEncoder < len(encoders) {
-			if lastDisplayedEncoder != encoders[changedEncoder] {
-				// display.ClearDisplay()
-				display.ClearDisplay()
-				tinyfont.WriteLine(display, &freemono.Regular12pt7b, 0, 25, "E"+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
-				tinyfont.WriteLine(display, &freemono.Regular12pt7b, 64, 25, strconv.Itoa(position), color.RGBA{255, 255, 255, 255})
-				display.FillRectangle(0, 48, 128, 10, color.RGBA{255, 255, 255, 255})
-				barWidth := int16(position) * 64 / 127
-				display.FillRectangle(1, 49, barWidth, 8, color.RGBA{0, 0, 0, 255})
-				lastDisplayedEncoder = encoders[changedEncoder]
-				display.Display()
-
-			}
-			// println("displaying encoder", changedEncoder+1, "position", position)
+		if settingsOpen {
+			display.ClearDisplay()
+			tinyfont.WriteLine(display, &freemono.Regular12pt7b, 0, 25, "Settings", color.RGBA{255, 255, 255, 255})
+			display.Display()
 		} else {
-			// display.ClearDisplay()
-			// display.Display()
-			// tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "No encoder changed", color.RGBA{255, 255, 255, 255})
-			// println("displaying no encoder changed")
+
+			if changedEncoder >= 0 && changedEncoder < len(encoders) {
+				if lastDisplayedEncoder != encoders[changedEncoder] {
+					// display.ClearDisplay()
+					display.ClearDisplay()
+					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 0, 25, "E"+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
+					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 64, 25, strconv.Itoa(position), color.RGBA{255, 255, 255, 255})
+					display.FillRectangle(0, 48, 128, 10, color.RGBA{255, 255, 255, 255})
+					barWidth := int16(position) * 64 / 127
+					display.FillRectangle(1, 49, barWidth, 8, color.RGBA{0, 0, 0, 255})
+					lastDisplayedEncoder = encoders[changedEncoder]
+					display.Display()
+
+				}
+				// println("displaying encoder", changedEncoder+1, "position", position)
+			} else {
+				// display.ClearDisplay()
+				// display.Display()
+				// tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "No encoder changed", color.RGBA{255, 255, 255, 255})
+				// println("displaying no encoder changed")
+			}
 		}
 	}
 }

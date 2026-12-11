@@ -3,9 +3,11 @@ package main
 import (
 	"machine"
 	"sync"
+	"time"
 )
 
 var encodersInitialised bool = false
+var timeSettingsKeysPressed int64 = 0 //ms
 
 type Encoder struct {
 	switchPin   machine.Pin
@@ -33,6 +35,7 @@ var encodersMutex = sync.RWMutex{}
 
 var lastChangedEncoder int = -1 //should be -1, just to test
 var lastChangedEncoderMutex = sync.RWMutex{}
+var settingButtonLastPressed = true
 
 var quadratureTransitions = [16]int8{
 	0, 1, -1, 0,
@@ -63,6 +66,7 @@ type change struct {
 }
 
 func updateEncoders() {
+	//basically if we're in settings mode, we dont want to change the state of the encoder at all, we just want to divert it for the settings menus instead
 	//runs every loop
 	var changes [8]change
 	changeCount := 0
@@ -72,7 +76,25 @@ func updateEncoders() {
 	for i := 0; i < len(encoders); i++ {
 		aState := encoders[i].APin.Get()
 		bState := encoders[i].BPin.Get()
-		switchState := !encoders[i].switchPin.Get() //invert because pullup
+		var switchState bool
+
+		if settingsOpen == true {
+			if i == 0 {
+
+				if !encoders[i].switchPin.Get() == true && encoders[i].Pressed == false {
+					if settingButtonLastPressed == false {
+						nextSetting()
+					}
+					settingButtonLastPressed = true
+				} else {
+					settingButtonLastPressed = false
+				}
+
+				switchState = encoders[i].Pressed //dont change the pressed state when in settings mode, just use it to advance the setting
+			} //invert because pullup
+		} else {
+			switchState = !encoders[i].switchPin.Get()
+		}
 
 		if aState != encoders[i].APrev || bState != encoders[i].BPrev || switchState != encoders[i].Pressed {
 			previousState := uint8(0)
@@ -95,13 +117,25 @@ func updateEncoders() {
 			} else {
 				encoders[i].QuarterStep += quadratureTransitions[previousState*4+currentState]
 				if encoders[i].QuarterStep >= 4 {
-					if encoders[i].Position < 127 {
-						encoders[i].Position++
+					if settingsOpen == true {
+						if i == 0 {
+							advanceSettingIndex()
+						}
+					} else {
+						if encoders[i].Position < 127 {
+							encoders[i].Position++
+						}
 					}
 					encoders[i].QuarterStep -= 4
 				} else if encoders[i].QuarterStep <= -4 {
-					if encoders[i].Position > 1 {
-						encoders[i].Position--
+					if settingsOpen == true {
+						if i == 0 {
+							previousSettingIndex()
+						}
+					} else {
+						if encoders[i].Position > 1 {
+							encoders[i].Position--
+						}
 					}
 					encoders[i].QuarterStep += 4
 				}
@@ -122,6 +156,23 @@ func updateEncoders() {
 			}
 			changeCount++
 		}
+	}
+	if encoders[0].Pressed && encoders[4].Pressed {
+		if timeSettingsKeysPressed == 0 {
+			timeSettingsKeysPressed = time.Now().UnixMilli()
+			println("settings keys pressed, starting timer")
+		}
+		if time.Now().UnixMilli()-timeSettingsKeysPressed > 3000 && settingsOpen == false { //if encoders 1 and 5 are pressed for 5 secs, open settings menu
+			settingsOpen = true
+			encoders[0].Pressed = false
+			encoders[4].Pressed = false
+			timeSettingsKeysPressed = 0
+			println("settings menu opened")
+			settingButtonLastPressed = true
+		}
+
+	} else {
+		timeSettingsKeysPressed = 0
 	}
 	encodersMutex.Unlock()
 

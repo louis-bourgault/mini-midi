@@ -6,6 +6,8 @@ import (
 
 func main() {
 	time.Sleep(1 * time.Second)
+	println("starting main loop")
+	// getSettings()
 	initDisplay()
 	initEncoders()
 
