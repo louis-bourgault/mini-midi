@@ -35,7 +35,12 @@ var encodersMutex = sync.RWMutex{}
 
 var lastChangedEncoder int = -1 //should be -1, just to test
 var lastChangedEncoderMutex = sync.RWMutex{}
-var settingButtonLastPressed = true
+var settingsButtonStableHigh = true
+var settingsButtonCandidateHigh = true
+var settingsButtonCandidateSince time.Time
+var settingsButtonArmed bool
+
+const settingsButtonDebounce = 25 * time.Millisecond
 
 var quadratureTransitions = [16]int8{
 	0, 1, -1, 0,
@@ -65,6 +70,38 @@ type change struct {
 	pressed  bool
 }
 
+func resetSettingsButtonDebounce() {
+	high := encoders[0].switchPin.Get()
+	settingsButtonStableHigh = high
+	settingsButtonCandidateHigh = high
+	settingsButtonCandidateSince = time.Now()
+	settingsButtonArmed = high
+}
+
+func settingsButtonPressed() bool {
+	high := encoders[0].switchPin.Get()
+	now := time.Now()
+	if high != settingsButtonCandidateHigh {
+		settingsButtonCandidateHigh = high
+		settingsButtonCandidateSince = now
+		return false
+	}
+	if high == settingsButtonStableHigh || now.Sub(settingsButtonCandidateSince) < settingsButtonDebounce {
+		return false
+	}
+
+	settingsButtonStableHigh = high
+	if high {
+		settingsButtonArmed = true
+		return false
+	}
+	if settingsButtonArmed {
+		settingsButtonArmed = false
+		return true
+	}
+	return false
+}
+
 func updateEncoders() {
 	//basically if we're in settings mode, we dont want to change the state of the encoder at all, we just want to divert it for the settings menus instead
 	//runs every loop
@@ -80,14 +117,8 @@ func updateEncoders() {
 
 		if settingsOpen == true {
 			if i == 0 {
-
-				if !encoders[i].switchPin.Get() == true && encoders[i].Pressed == false {
-					if settingButtonLastPressed == false {
-						nextSetting()
-					}
-					settingButtonLastPressed = true
-				} else {
-					settingButtonLastPressed = false
+				if settingsButtonPressed() {
+					nextSetting()
 				}
 
 				switchState = encoders[i].Pressed //dont change the pressed state when in settings mode, just use it to advance the setting
@@ -160,15 +191,15 @@ func updateEncoders() {
 	if encoders[0].Pressed && encoders[4].Pressed {
 		if timeSettingsKeysPressed == 0 {
 			timeSettingsKeysPressed = time.Now().UnixMilli()
-			println("settings keys pressed, starting timer")
 		}
 		if time.Now().UnixMilli()-timeSettingsKeysPressed > 3000 && settingsOpen == false { //if encoders 1 and 5 are pressed for 5 secs, open settings menu
+			settingsMutex.Lock()
 			settingsOpen = true
+			settingsMutex.Unlock()
 			encoders[0].Pressed = false
 			encoders[4].Pressed = false
 			timeSettingsKeysPressed = 0
-			println("settings menu opened")
-			settingButtonLastPressed = true
+			resetSettingsButtonDebounce()
 		}
 
 	} else {

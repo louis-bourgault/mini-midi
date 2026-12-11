@@ -14,6 +14,9 @@ import (
 var display *ssd1306.Device
 var displayInitialised bool = false
 var lastDisplayedEncoder Encoder
+var currentSettings Settings
+var currentSettingOpen bool = false
+var copyCurrentSettingIndex int = 0
 
 func initDisplay() {
 
@@ -63,49 +66,55 @@ func displayLoop() {
 	if !displayInitialised {
 		return
 	}
+
 	//this is a goroutine to manage the display. its tasks are to get state details from the encoders struct and display it, as well as settings and various other things.
 	//detials are read only from
 
 	for {
 		time.Sleep(200 * time.Millisecond) //update every 100ms
+		settingsMutex.RLock()
+		currentSettings = settings
+		copyCurrentSettingIndex = currentSettingIndex
+		currentSettingOpen = settingsOpen
+
+		settingsMutex.RUnlock()
 
 		encodersMutex.RLock()
 		lastChangedEncoderMutex.RLock()
 		changedEncoder := lastChangedEncoder
-		position := 0
+		var changedEncoderState Encoder
 		if changedEncoder >= 0 && changedEncoder < len(encoders) {
-			position = encoders[changedEncoder].Position
+			changedEncoderState = encoders[changedEncoder]
 		}
 		lastChangedEncoderMutex.RUnlock()
 		encodersMutex.RUnlock()
 
 		// println("display loop finished checking")
 
-		if settingsOpen {
+		if currentSettingOpen {
 			display.ClearDisplay()
-			tinyfont.WriteLine(display, &freemono.Regular12pt7b, 0, 25, "Settings", color.RGBA{255, 255, 255, 255})
+			tinyfont.WriteLine(display, &freemono.Regular9pt7b, 0, 10, settingsDescriptions[copyCurrentSettingIndex].name, color.RGBA{255, 255, 255, 255})
+			tinyfont.WriteLine(display, &freemono.Regular9pt7b, 0, 30, settingsDescriptions[copyCurrentSettingIndex].optionNames[currentSettings.options[copyCurrentSettingIndex]], color.RGBA{255, 255, 255, 255})
+			display.FillRectangle(0, 48, 128, 10, color.RGBA{255, 255, 255, 255})
+			segments := len(settingsDescriptions[copyCurrentSettingIndex].optionNames)
+			segmentWidth := 128 / segments
+			display.FillRectangle(int16(segmentWidth*int(currentSettings.options[copyCurrentSettingIndex])), 49, int16(segmentWidth), 8, color.RGBA{0, 0, 0, 255})
 			display.Display()
-		} else {
-
+		} else if currentSettings.options[3] == displayModeChange {
 			if changedEncoder >= 0 && changedEncoder < len(encoders) {
-				if lastDisplayedEncoder != encoders[changedEncoder] {
+				if lastDisplayedEncoder != changedEncoderState {
 					// display.ClearDisplay()
 					display.ClearDisplay()
 					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 0, 25, "E"+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
-					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 64, 25, strconv.Itoa(position), color.RGBA{255, 255, 255, 255})
+					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 64, 25, strconv.Itoa(changedEncoderState.Position), color.RGBA{255, 255, 255, 255})
 					display.FillRectangle(0, 48, 128, 10, color.RGBA{255, 255, 255, 255})
-					barWidth := int16(position) * 64 / 127
+					barWidth := int16(changedEncoderState.Position) * 64 / 127
 					display.FillRectangle(1, 49, barWidth, 8, color.RGBA{0, 0, 0, 255})
-					lastDisplayedEncoder = encoders[changedEncoder]
+					lastDisplayedEncoder = changedEncoderState
 					display.Display()
 
 				}
 				// println("displaying encoder", changedEncoder+1, "position", position)
-			} else {
-				// display.ClearDisplay()
-				// display.Display()
-				// tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "No encoder changed", color.RGBA{255, 255, 255, 255})
-				// println("displaying no encoder changed")
 			}
 		}
 	}

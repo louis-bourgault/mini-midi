@@ -4,6 +4,7 @@ package main
 
 import (
 	"machine/usb/adc/midi"
+	"time"
 )
 
 const (
@@ -38,4 +39,13 @@ func updateMidi() {
 		}
 	}
 	lastEncoders = currentEncoders
+}
+
+func updateMidiLoop() {
+	time.Sleep(10 * time.Millisecond) //for encoders to init
+	for {
+		time.Sleep(10 * time.Millisecond)
+		updateMidi()
+
+	}
 }

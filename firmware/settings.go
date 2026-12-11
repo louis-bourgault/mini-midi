@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"machine"
+	"sync"
 )
 
 const (
@@ -19,12 +20,16 @@ const (
 )
 
 var settings Settings
+var settingsMutex = sync.RWMutex{}
 var settingsOpen bool = false
+
+// current settings index is the index of the one thats being changed, for example currently changing midi channel/step size etc
 var currentSettingIndex int = 0
 
 var magicNumber uint32 = 0xDEADBEEF
 
 func getSettings() {
+	//dont need the mutex since this runs before anything else
 	var newSettings Settings
 	size := binary.Size(newSettings)
 	buf := make([]byte, size)
@@ -45,11 +50,7 @@ func getSettings() {
 
 	if newSettings.magicNumber != magicNumber {
 		println("No valid settings found in flash, using defaults")
-		settings.magicNumber = magicNumber
-		settings.options[0] = 0 //default midi channel 1
-		settings.options[1] = 0 //default step size 1
-		settings.options[2] = 0 //default initial value 1
-		settings.options[3] = 0 //default display mode change only
+		settings = defaultSettings
 		saveSettings()
 	} else {
 		println("Valid settings found in flash, loading")
@@ -59,6 +60,8 @@ func getSettings() {
 }
 
 func saveSettings() {
+	settingsMutex.Lock()
+	defer settingsMutex.Unlock()
 	buf := new(bytes.Buffer)
 	if err := binary.Write(buf, binary.LittleEndian, settings); err != nil {
 		println("Error writing settings to buffer:", err)
@@ -84,6 +87,11 @@ type Settings struct {
 	options     [4]uint8
 }
 
+var defaultSettings = Settings{
+	magicNumber: magicNumber,
+	options:     [4]uint8{0, 0, 0, 0},
+}
+
 type settingInfo struct {
 	name        string
 	optionNames []string
@@ -97,29 +105,32 @@ var settingsDescriptions = []settingInfo{
 }
 
 func advanceSettingIndex() {
-	currentSettingIndex++
-	if currentSettingIndex >= len(settingsDescriptions) {
-		currentSettingIndex = 0
+	settingsMutex.Lock()
+	defer settingsMutex.Unlock()
+	settings.options[currentSettingIndex]++
+	if settings.options[currentSettingIndex] >= uint8(len(settingsDescriptions[currentSettingIndex].optionNames)) {
+		settings.options[currentSettingIndex] = 0
 	}
-	println("advancing setting index to", currentSettingIndex, ":", settingsDescriptions[currentSettingIndex].name)
 }
 
 func previousSettingIndex() {
-	currentSettingIndex--
-	if currentSettingIndex < 0 {
-		currentSettingIndex = len(settingsDescriptions) - 1
+	settingsMutex.Lock()
+	defer settingsMutex.Unlock()
+	settings.options[currentSettingIndex]--
+	if settings.options[currentSettingIndex] < 0 || settings.options[currentSettingIndex] > 250 {
+		settings.options[currentSettingIndex] = uint8(len(settingsDescriptions[currentSettingIndex].optionNames) - 1)
 	}
 }
 
 func nextSetting() {
+	settingsMutex.Lock()
+	defer settingsMutex.Unlock()
 	if currentSettingIndex == len(settingsDescriptions)-1 {
 		//we've finished, close the settings menu
 		settingsOpen = false
 		currentSettingIndex = 0
-		println("settings menu closed, saving settings")
 		// saveSettings()
 	} else {
 		currentSettingIndex++
-		println("advancing setting index to", currentSettingIndex, ":", settingsDescriptions[currentSettingIndex].name)
 	}
 }

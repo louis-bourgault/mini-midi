@@ -13,10 +13,10 @@ func main() {
 
 	//the management of the display is done in the second core of the chip, and the main core manages encoders and midi output
 	go displayLoop()
+	go updateMidiLoop()
 	for {
 		time.Sleep(time.Millisecond)
 		updateEncoders()
-		go updateMidi() //seperate goroutine so we dont block the main loop, just let the scheduler handle this
 
 	}
 }
