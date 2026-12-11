@@ -124,7 +124,7 @@ func updateEncoders() {
 	}
 	encodersMutex.Unlock()
 
-	for _, changed := range changes[:changeCount] {
-		println("Encoder", changed.index+1, "changed. Position:", changed.position, "Pressed:", changed.pressed)
-	}
+	// for _, changed := range changes[:changeCount] {
+	// println("Encoder", changed.index+1, "changed. Position:", changed.position, "Pressed:", changed.pressed)
+	// }
 }

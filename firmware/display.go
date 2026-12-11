@@ -14,6 +14,7 @@ var display *ssd1306.Device
 var displayInitialised bool = false
 
 func initDisplay() {
+
 	i2c := machine.I2C0
 	err := i2c.Configure(machine.I2CConfig{
 		Frequency: 400 * machine.KHz,
@@ -26,9 +27,10 @@ func initDisplay() {
 	}
 	display = ssd1306.NewI2C(i2c)
 	display.Configure(ssd1306.Config{
-		Width:   128,
-		Height:  64,
-		Address: 0x3C, //might need to chnage
+		Width:    128,
+		Height:   64,
+		Address:  0x3C, //might need to chnage
+		VccState: ssd1306.SWITCHCAPVCC,
 	})
 	displayInitialised = true
 
@@ -75,17 +77,17 @@ func displayLoop() {
 		lastChangedEncoderMutex.RUnlock()
 		encodersMutex.RUnlock()
 
-		println("display loop finished checking")
+		// println("display loop finished checking")
 
 		if changedEncoder >= 0 && changedEncoder < len(encoders) {
 			display.ClearDisplay()
 			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "Encoder "+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
 			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 20, "Position: "+strconv.Itoa(position), color.RGBA{255, 255, 255, 255})
-			println("displaying encoder", changedEncoder+1, "position", position)
+			// println("displaying encoder", changedEncoder+1, "position", position)
 		} else {
 			display.ClearDisplay()
 			tinyfont.WriteLine(display, &tinyfont.TomThumb, 0, 10, "No encoder changed", color.RGBA{255, 255, 255, 255})
-			println("displaying no encoder changed")
+			// println("displaying no encoder changed")
 		}
 		display.Display()
 	}

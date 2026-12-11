@@ -15,5 +15,6 @@ func main() {
 	for {
 		time.Sleep(time.Millisecond)
 		updateEncoders()
+
 	}
 }
