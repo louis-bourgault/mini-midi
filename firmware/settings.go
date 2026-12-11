@@ -22,7 +22,7 @@ var settings Settings
 var settingsOpen bool = false
 var currentSettingIndex int = 0
 
-var magicNumber uint32 = 2947125903 //just a random uint32
+var magicNumber uint32 = 0xDEADBEEF
 
 func getSettings() {
 	var newSettings Settings
