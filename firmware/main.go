@@ -14,6 +14,7 @@ func main() {
 	for {
 		time.Sleep(time.Millisecond)
 		updateEncoders()
+		go updateMidi() //seperate goroutine so we dont block the main loop, just let the scheduler handle this
 
 	}
 }

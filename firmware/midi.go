@@ -12,20 +12,30 @@ const (
 )
 
 var (
-	m = midi.Port()
+	m               = midi.Port()
+	lastEncoders    [8]Encoder
+	currentEncoders [8]Encoder
 )
 
-func updateMidi(changes []change) {
-	for _, changed := range changes {
-		if changed.position < 0 || changed.position > 127 {
-			continue
+func updateMidi() {
+	encodersMutex.RLock()
+	currentEncoders = encoders //we do a copy rather than accessing it in the loop to avoid locking the mutex for too long (idk how long it takes to send midi but ram is plentiful)
+	encodersMutex.RUnlock()
+
+	for i := 0; i < len(currentEncoders); i++ {
+		if currentEncoders[i].Position != lastEncoders[i].Position {
+			// println("sending midi for encoder", i+1, "position", currentEncoders[i].Position)
+			m.ControlChange(cable, channel, uint8(i), uint8(currentEncoders[i].Position))
+			// lastEncoders[i].Position = currentEncoders[i].Position
 		}
-		println("Encoder", changed.index+1, "changed. Position:", changed.position, "Pressed:", changed.pressed)
-		m.ControlChange(cable, channel, uint8(changed.index), uint8(changed.position))
-		if changed.pressed {
-			m.ControlChange(cable, channel, uint8(changed.index+8), uint8(127))
-		} else {
-			m.ControlChange(cable, channel, uint8(changed.index+8), uint8(0))
+		if currentEncoders[i].Pressed != lastEncoders[i].Pressed {
+			// println("sending midi for encoder", i+1, "pressed", currentEncoders[i].Pressed)
+			if currentEncoders[i].Pressed {
+				m.ControlChange(cable, channel, uint8(i+8), 127) //send 127 for pressed
+			} else {
+				m.ControlChange(cable, channel, uint8(i+8), 0) //send 0 for released
+			}
 		}
 	}
+	lastEncoders = currentEncoders
 }
