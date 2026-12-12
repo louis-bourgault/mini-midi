@@ -13,6 +13,21 @@ These are pretty vague prices, mostly because of the fact that Aliexpress pricin
 
 There's also a 3d printed case, designed in Fusion 360
 
+## Features
+8 rotary encoders with push buttons, all mappable in MIDI-using apps like Ableton.
+
+Settings panel - open settings by pressing encoders 1 and 5 and holding them for 5 seconds (note that this WILL send midi presses, be sure to unbind these buttons in your DAW before you do that).
+
+To navigate through settings, use encoder 1. To navigate between options for a setting, turn the encoder, and to advance to the next setting press it down.
+
+Settings that can be changed:
+- MIDI channel - 1 through 16
+- step size for one pulse of the encoder - 1 through 8
+- starting position for encoder values on reboot - 1, 64 or 127
+- display mode. There are 3 display modes: Change shows the state of the last changed encoder, All shows a grid of all encoder values at all times, and Hybrid shows Change mode for a short delay after the last encoder has been changed before going back to All.
+
+Settings persist in flash storage over reboots, and auto initialise. They will be saved to flash when you exit the settings panel; that is, when you press next on the last setting
+
 ## Project structure
 - `/case` - the 3d print files (stl, step and f3d)
 - `/firmware` - code (TODO)
@@ -42,6 +57,8 @@ cd firmware
 tinygo flash -target=pico -scheduler=cores .
 ```
 
+Logging output will come through over serial on the USB connection, and can be monitored through the VS Code Serial Monitor. The port will depend on your computer and where you plugged the cable in.
+
 Another thing that I ran into is that VS Code Intellisense can get a bit annoyed with tinygo specific imports and functions like `machine` for GPIOs. Install the Tinygo extention from the marketplace, and then on the bottom toolbar of the editor click on Tinygo and set the target board to Pico. It writes some stuff to your `.vscode/settings.json` to make the Go language server behave nicely
 
 ## Gallery
@@ -49,4 +66,4 @@ Another thing that I ran into is that VS Code Intellisense can get a bit annoyed
 This is the board before being placed in the case, with all the parts soldered on. Note that the Pico is not visible, although you can see solder blobs from its pin headers poking up underneath the screen. This is to save space on the board. The USB C connector is underneath.
 
 ## AI Disclosure
-Minimal AI was used in the design of this system. Hardware design was entirely without AI, and for software AI was used minimally for debugging input handling with the EC11 encoder protocol. The rest of the code is all me - look at how janky it is, do you think Claude would write code this badly structured?
+Minimal AI was used in the design of this system. Hardware design was entirely without AI, and for software AI was used minimally for debugging input handling with the EC11 encoder protocol and fixing race conditions. The rest of the code is all me - look at how janky it is, do you think Claude would write code this badly structured?
