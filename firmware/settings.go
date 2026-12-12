@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"fmt"
 	"machine"
 	"sync"
 )
@@ -30,10 +31,13 @@ var magicNumber uint32 = 0xDEADBEEF
 
 func getSettings() {
 	//dont need the mutex since this runs before anything else
+	println("getting settings from flash")
 	var newSettings Settings
 	size := binary.Size(newSettings)
 	buf := make([]byte, size)
-
+	println("size of settings struct:", size)
+	println("flash size:", machine.Flash.Size())
+	println("erase size:", machine.Flash.EraseBlockSize())
 	eraseSize := machine.Flash.EraseBlockSize()
 	targetAddr := machine.Flash.Size() - eraseSize
 
@@ -41,6 +45,7 @@ func getSettings() {
 		println("Error reading settings from flash:", err)
 		return
 	}
+	println("read settings from flash:", buf)
 
 	reader := bytes.NewReader(buf)
 	if err := binary.Read(reader, binary.LittleEndian, &newSettings); err != nil {
@@ -48,48 +53,61 @@ func getSettings() {
 		return
 	}
 
-	if newSettings.magicNumber != magicNumber {
+	if newSettings.MagicNumber != magicNumber {
 		println("No valid settings found in flash, using defaults")
 		settings = defaultSettings
 		saveSettings()
 	} else {
 		println("Valid settings found in flash, loading")
 		settings = newSettings
+		fmt.Printf("loaded settings: %+v\n", settings.Options)
+		println(" magic number:", settings.MagicNumber)
 	}
 
 }
 
 func saveSettings() {
+	println("saving settings to flash")
 	settingsMutex.Lock()
 	defer settingsMutex.Unlock()
+	println("we have the mutex, saving settings")
+	fmt.Printf("settings to save: %+v\n", settings.Options)
 	buf := new(bytes.Buffer)
+	// println("settings to save:", settings)
 	if err := binary.Write(buf, binary.LittleEndian, settings); err != nil {
 		println("Error writing settings to buffer:", err)
 		return
 	}
+	println("wrote settings to buffer:", buf.Bytes())
 
 	eraseSize := machine.Flash.EraseBlockSize()
 	targetAddr := machine.Flash.Size() - eraseSize
+	targetBlock := targetAddr / eraseSize
 
-	if err := machine.Flash.EraseBlocks(targetAddr, 1); err != nil {
+	println("erasing flash block at address:", targetAddr)
+	println("flash size:", machine.Flash.Size())
+	println("erase size:", eraseSize)
+
+	if err := machine.Flash.EraseBlocks(targetBlock, 1); err != nil {
 		println("Error erasing flash block:", err)
 		return
 	}
-
+	println("erased flash block")
 	if _, err := machine.Flash.WriteAt(buf.Bytes(), targetAddr); err != nil {
 		println("Error writing settings to flash:", err)
 		return
 	}
+	println("wrote settings to flash")
 }
 
 type Settings struct {
-	magicNumber uint32
-	options     [4]uint8
+	MagicNumber uint32
+	Options     [4]uint8
 }
 
 var defaultSettings = Settings{
-	magicNumber: magicNumber,
-	options:     [4]uint8{0, 0, 0, 0},
+	MagicNumber: magicNumber,
+	Options:     [4]uint8{0, 0, 0, 0},
 }
 
 type settingInfo struct {
@@ -107,30 +125,37 @@ var settingsDescriptions = []settingInfo{
 func advanceSettingIndex() {
 	settingsMutex.Lock()
 	defer settingsMutex.Unlock()
-	settings.options[currentSettingIndex]++
-	if settings.options[currentSettingIndex] >= uint8(len(settingsDescriptions[currentSettingIndex].optionNames)) {
-		settings.options[currentSettingIndex] = 0
+	settings.Options[currentSettingIndex]++
+	if settings.Options[currentSettingIndex] >= uint8(len(settingsDescriptions[currentSettingIndex].optionNames)) {
+		settings.Options[currentSettingIndex] = 0
 	}
 }
 
 func previousSettingIndex() {
 	settingsMutex.Lock()
 	defer settingsMutex.Unlock()
-	settings.options[currentSettingIndex]--
-	if settings.options[currentSettingIndex] < 0 || settings.options[currentSettingIndex] > 250 {
-		settings.options[currentSettingIndex] = uint8(len(settingsDescriptions[currentSettingIndex].optionNames) - 1)
+	settings.Options[currentSettingIndex]--
+	if settings.Options[currentSettingIndex] < 0 || settings.Options[currentSettingIndex] > 250 {
+		settings.Options[currentSettingIndex] = uint8(len(settingsDescriptions[currentSettingIndex].optionNames) - 1)
 	}
 }
 
 func nextSetting() {
+	println("next setting")
 	settingsMutex.Lock()
-	defer settingsMutex.Unlock()
+	shouldSave := false
 	if currentSettingIndex == len(settingsDescriptions)-1 {
 		//we've finished, close the settings menu
+		println("finished settings, closing menu")
 		settingsOpen = false
 		currentSettingIndex = 0
-		// saveSettings()
+		shouldSave = true
 	} else {
 		currentSettingIndex++
+	}
+	settingsMutex.Unlock()
+
+	if shouldSave {
+		saveSettings()
 	}
 }

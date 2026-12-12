@@ -5,9 +5,10 @@ import (
 )
 
 func main() {
-	time.Sleep(1 * time.Second)
+	time.Sleep(3 * time.Second)
 	println("starting main loop")
-	// getSettings()
+	getSettings()
+	println("settings loaded")
 	initDisplay()
 	initEncoders()
 

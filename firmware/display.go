@@ -94,13 +94,13 @@ func displayLoop() {
 		if currentSettingOpen {
 			display.ClearDisplay()
 			tinyfont.WriteLine(display, &freemono.Regular9pt7b, 0, 10, settingsDescriptions[copyCurrentSettingIndex].name, color.RGBA{255, 255, 255, 255})
-			tinyfont.WriteLine(display, &freemono.Regular9pt7b, 0, 30, settingsDescriptions[copyCurrentSettingIndex].optionNames[currentSettings.options[copyCurrentSettingIndex]], color.RGBA{255, 255, 255, 255})
+			tinyfont.WriteLine(display, &freemono.Regular9pt7b, 0, 30, settingsDescriptions[copyCurrentSettingIndex].optionNames[currentSettings.Options[copyCurrentSettingIndex]], color.RGBA{255, 255, 255, 255})
 			display.FillRectangle(0, 48, 128, 10, color.RGBA{255, 255, 255, 255})
 			segments := len(settingsDescriptions[copyCurrentSettingIndex].optionNames)
 			segmentWidth := 128 / segments
-			display.FillRectangle(int16(segmentWidth*int(currentSettings.options[copyCurrentSettingIndex])), 49, int16(segmentWidth), 8, color.RGBA{0, 0, 0, 255})
+			display.FillRectangle(int16(segmentWidth*int(currentSettings.Options[copyCurrentSettingIndex])), 49, int16(segmentWidth), 8, color.RGBA{0, 0, 0, 255})
 			display.Display()
-		} else if currentSettings.options[3] == displayModeChange {
+		} else if currentSettings.Options[3] == displayModeChange {
 			if changedEncoder >= 0 && changedEncoder < len(encoders) {
 				if lastDisplayedEncoder != changedEncoderState {
 					// display.ClearDisplay()
