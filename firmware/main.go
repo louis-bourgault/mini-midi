@@ -5,7 +5,7 @@ import (
 )
 
 func main() {
-	time.Sleep(3 * time.Second)
+	time.Sleep(500 * time.Millisecond)
 	println("starting main loop")
 	getSettings()
 	println("settings loaded")
