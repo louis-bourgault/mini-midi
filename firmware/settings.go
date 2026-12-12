@@ -116,10 +116,10 @@ type settingInfo struct {
 }
 
 var settingsDescriptions = []settingInfo{
-	{"MIDI Channel", []string{"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"}},
-	{"Step Size", []string{"1", "2", "4", "8", "16"}},
-	{"Initial Value", []string{"1", "64", "127"}},
-	{"Display Mode", []string{"Change Only", "All Encoders", "Hybrid"}},
+	{"Channel", []string{"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"}},
+	{"Step Size", []string{"1", "2", "3", "4", "5", "6", "7", "8"}},
+	{"Init. Value", []string{"1", "64", "127"}},
+	{"Display", []string{"Change", "Show All", "Hybrid"}},
 }
 
 func advanceSettingIndex() {

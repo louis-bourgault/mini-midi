@@ -17,6 +17,8 @@ var lastDisplayedEncoder Encoder
 var currentSettings Settings
 var currentSettingOpen bool = false
 var copyCurrentSettingIndex int = 0
+var lastEncodersDisplay [8]Encoder
+var currentEncodersDisplay [8]Encoder
 
 func initDisplay() {
 
@@ -80,8 +82,14 @@ func displayLoop() {
 		settingsMutex.RUnlock()
 
 		encodersMutex.RLock()
+		//TODO: clean this up; at the moment every single routine (display, input, midi), copies the entire encoders struct. a bit wasteful, but we can afford the RAM and CPU for it
+		lastEncodersDisplay = currentEncodersDisplay
+		currentEncodersDisplay = encoders
+
 		lastChangedEncoderMutex.RLock()
 		changedEncoder := lastChangedEncoder
+		changedEncoderTime := lastChangedEncoderTime
+
 		var changedEncoderState Encoder
 		if changedEncoder >= 0 && changedEncoder < len(encoders) {
 			changedEncoderState = encoders[changedEncoder]
@@ -116,6 +124,52 @@ func displayLoop() {
 				}
 				// println("displaying encoder", changedEncoder+1, "position", position)
 			}
+		} else if currentSettings.Options[3] == displayModeAll {
+			if currentEncodersDisplay != lastEncodersDisplay {
+				renderDisplayAll()
+			}
+		} else if currentSettings.Options[3] == displayModeHybrid {
+			if time.Since(changedEncoderTime) < 2*time.Second {
+				//render single encoder
+				if changedEncoder >= 0 && changedEncoder < len(encoders) {
+					display.ClearDisplay()
+					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 0, 25, "E"+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
+					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 64, 25, strconv.Itoa(changedEncoderState.Position), color.RGBA{255, 255, 255, 255})
+					display.FillRectangle(0, 48, 128, 10, color.RGBA{255, 255, 255, 255})
+					barWidth := int16(changedEncoderState.Position) * 64 / 127
+					display.FillRectangle(1, 49, barWidth, 8, color.RGBA{0, 0, 0, 255})
+					display.Display()
+				}
+			} else {
+				renderDisplayAll()
+			}
 		}
 	}
+}
+
+func renderDisplayAll() {
+	display.ClearDisplay()
+	display.FillRectangle(0, 0, 128, 64, color.RGBA{255, 255, 255, 255})
+	display.FillRectangle(1, 1, 30, 30, color.RGBA{0, 0, 0, 255})
+	display.FillRectangle(33, 1, 30, 30, color.RGBA{0, 0, 0, 255})
+	display.FillRectangle(65, 1, 30, 30, color.RGBA{0, 0, 0, 255})
+	display.FillRectangle(97, 1, 30, 30, color.RGBA{0, 0, 0, 255})
+
+	display.FillRectangle(1, 33, 30, 30, color.RGBA{0, 0, 0, 255})
+	display.FillRectangle(33, 33, 30, 30, color.RGBA{0, 0, 0, 255})
+	display.FillRectangle(65, 33, 30, 30, color.RGBA{0, 0, 0, 255})
+	display.FillRectangle(97, 33, 30, 30, color.RGBA{0, 0, 0, 255})
+
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 10, 20, strconv.Itoa(currentEncodersDisplay[0].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 42, 20, strconv.Itoa(currentEncodersDisplay[1].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 74, 20, strconv.Itoa(currentEncodersDisplay[2].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 106, 20, strconv.Itoa(currentEncodersDisplay[3].Position), color.RGBA{255, 255, 255, 255})
+
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 10, 52, strconv.Itoa(currentEncodersDisplay[4].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 42, 52, strconv.Itoa(currentEncodersDisplay[5].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 74, 52, strconv.Itoa(currentEncodersDisplay[6].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 106, 52, strconv.Itoa(currentEncodersDisplay[7].Position), color.RGBA{255, 255, 255, 255})
+
+	display.Display()
+
 }

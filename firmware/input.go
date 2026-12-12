@@ -8,6 +8,7 @@ import (
 
 var encodersInitialised bool = false
 var timeSettingsKeysPressed int64 = 0 //ms
+var tempSettings Settings
 
 type Encoder struct {
 	switchPin   machine.Pin
@@ -34,6 +35,7 @@ var encoders [8]Encoder = [8]Encoder{
 var encodersMutex = sync.RWMutex{}
 
 var lastChangedEncoder int = -1 //should be -1, just to test
+var lastChangedEncoderTime time.Time
 var lastChangedEncoderMutex = sync.RWMutex{}
 var settingsButtonStableHigh = true
 var settingsButtonCandidateHigh = true
@@ -50,6 +52,9 @@ var quadratureTransitions = [16]int8{
 }
 
 func initEncoders() {
+	settingsMutex.RLock()
+	initPos := settings.Options[2]
+	settingsMutex.RUnlock()
 	encodersMutex.Lock()
 	defer encodersMutex.Unlock()
 	for i := 0; i < len(encoders); i++ {
@@ -58,8 +63,12 @@ func initEncoders() {
 		encoders[i].switchPin.Configure(machine.PinConfig{Mode: machine.PinInputPullup})
 		encoders[i].APrev = encoders[i].APin.Get()
 		encoders[i].BPrev = encoders[i].BPin.Get()
-		if encoders[i].Position < 1 {
+		if initPos == initialValue1 {
 			encoders[i].Position = 1
+		} else if initPos == initialValue64 {
+			encoders[i].Position = 64
+		} else if initPos == initialValue127 {
+			encoders[i].Position = 127
 		}
 	}
 }
@@ -107,6 +116,9 @@ func updateEncoders() {
 	//runs every loop
 	var changes [8]change
 	changeCount := 0
+	settingsMutex.Lock()
+	tempSettings = settings
+	settingsMutex.Unlock()
 
 	encodersMutex.Lock()
 
@@ -154,7 +166,7 @@ func updateEncoders() {
 						}
 					} else {
 						if encoders[i].Position < 127 {
-							encoders[i].Position++
+							encoders[i].Position += (int(tempSettings.Options[1]) + 1)
 						}
 					}
 					encoders[i].QuarterStep -= 4
@@ -165,7 +177,7 @@ func updateEncoders() {
 						}
 					} else {
 						if encoders[i].Position > 1 {
-							encoders[i].Position--
+							encoders[i].Position -= (int(tempSettings.Options[1]) + 1)
 						}
 					}
 					encoders[i].QuarterStep += 4
@@ -178,6 +190,7 @@ func updateEncoders() {
 
 			lastChangedEncoderMutex.Lock()
 			lastChangedEncoder = i
+			lastChangedEncoderTime = time.Now()
 			lastChangedEncoderMutex.Unlock()
 
 			changes[changeCount] = change{
