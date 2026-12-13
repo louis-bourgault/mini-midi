@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
-	"fmt"
 	"machine"
 	"sync"
 )
@@ -31,73 +30,73 @@ var magicNumber uint32 = 0xDEADBEEF
 
 func getSettings() {
 	//dont need the mutex since this runs before anything else
-	println("getting settings from flash")
+	//println("getting settings from flash")
 	var newSettings Settings
 	size := binary.Size(newSettings)
 	buf := make([]byte, size)
-	println("size of settings struct:", size)
-	println("flash size:", machine.Flash.Size())
-	println("erase size:", machine.Flash.EraseBlockSize())
+	//println("size of settings struct:", size)
+	//println("flash size:", machine.Flash.Size())
+	//println("erase size:", machine.Flash.EraseBlockSize())
 	eraseSize := machine.Flash.EraseBlockSize()
 	targetAddr := machine.Flash.Size() - eraseSize
 
 	if _, err := machine.Flash.ReadAt(buf, targetAddr); err != nil {
-		println("Error reading settings from flash:", err)
+		//println("Error reading settings from flash:", err)
 		return
 	}
-	println("read settings from flash:", buf)
+	//println("read settings from flash:", buf)
 
 	reader := bytes.NewReader(buf)
 	if err := binary.Read(reader, binary.LittleEndian, &newSettings); err != nil {
-		println("Error reading settings from flash:", err)
+		//println("Error reading settings from flash:", err)
 		return
 	}
 
 	if newSettings.MagicNumber != magicNumber {
-		println("No valid settings found in flash, using defaults")
+		//println("No valid settings found in flash, using defaults")
 		settings = defaultSettings
 		saveSettings()
 	} else {
-		println("Valid settings found in flash, loading")
+		//println("Valid settings found in flash, loading")
 		settings = newSettings
-		fmt.Printf("loaded settings: %+v\n", settings.Options)
-		println(" magic number:", settings.MagicNumber)
+		//fmt.Printf("loaded settings: %+v\n", settings.Options)
+		//println(" magic number:", settings.MagicNumber)
 	}
 
 }
 
 func saveSettings() {
-	println("saving settings to flash")
+	//println("saving settings to flash")
 	settingsMutex.Lock()
 	defer settingsMutex.Unlock()
-	println("we have the mutex, saving settings")
-	fmt.Printf("settings to save: %+v\n", settings.Options)
+	//println("we have the mutex, saving settings")
+	//fmt.Printf("settings to save: %+v\n", settings.Options)
 	buf := new(bytes.Buffer)
-	// println("settings to save:", settings)
+	// //println("settings to save:", settings)
 	if err := binary.Write(buf, binary.LittleEndian, settings); err != nil {
-		println("Error writing settings to buffer:", err)
+		//println("Error writing settings to buffer:", err)
 		return
 	}
-	println("wrote settings to buffer:", buf.Bytes())
+	//println("wrote settings to buffer:", buf.Bytes())
 
 	eraseSize := machine.Flash.EraseBlockSize()
 	targetAddr := machine.Flash.Size() - eraseSize
 	targetBlock := targetAddr / eraseSize
 
-	println("erasing flash block at address:", targetAddr)
-	println("flash size:", machine.Flash.Size())
-	println("erase size:", eraseSize)
+	//println("erasing flash block at address:", targetAddr)
+	//println("flash size:", machine.Flash.Size())
+	//println("erase size:", eraseSize)
 
 	if err := machine.Flash.EraseBlocks(targetBlock, 1); err != nil {
-		println("Error erasing flash block:", err)
+		//println("Error erasing flash block:", err)
 		return
 	}
-	println("erased flash block")
+	//println("erased flash block")
 	if _, err := machine.Flash.WriteAt(buf.Bytes(), targetAddr); err != nil {
-		println("Error writing settings to flash:", err)
+		//println("Error writing settings to flash:", err)
 		return
 	}
-	println("wrote settings to flash")
+	//println("wrote settings to flash")
 }
 
 type Settings struct {
@@ -141,12 +140,12 @@ func previousSettingIndex() {
 }
 
 func nextSetting() {
-	println("next setting")
+	//println("next setting")
 	settingsMutex.Lock()
 	shouldSave := false
 	if currentSettingIndex == len(settingsDescriptions)-1 {
 		//we've finished, close the settings menu
-		println("finished settings, closing menu")
+		//println("finished settings, closing menu")
 		settingsOpen = false
 		currentSettingIndex = 0
 		shouldSave = true

@@ -6,9 +6,9 @@ import (
 
 func main() {
 	time.Sleep(3000 * time.Millisecond)
-	println("starting main loop")
+	//println("starting main loop")
 	getSettings()
-	println("settings loaded")
+	//println("settings loaded")
 	initDisplay()
 	initEncoders()
 
@@ -16,7 +16,8 @@ func main() {
 	go displayLoop()
 	go updateMidiLoop()
 	for {
-		time.Sleep(time.Millisecond)
+		// machine.AssignCore(0) //keep core 2 to just display
+		time.Sleep(1 * time.Millisecond)
 		updateEncoders()
 
 	}

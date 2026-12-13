@@ -29,7 +29,7 @@ func initDisplay() {
 		SCL:       machine.GP5, //check these
 	})
 	if err != nil {
-		println("I2C configuration error:", err)
+		//println("I2C configuration error:", err)
 		return
 	}
 	display = ssd1306.NewI2C(i2c)
@@ -59,11 +59,11 @@ func fillWhite() {
 		display.SetPixel(127, y, white)
 	}
 	display.Display()
-	println("displaying finished")
+	//println("displaying finished")
 }
 
 func displayLoop() {
-	machine.AssignCore(1)
+	// machine.AssignCore(1)
 
 	if !displayInitialised {
 		return
@@ -109,7 +109,9 @@ func displayLoop() {
 			display.FillRectangle(int16(segmentWidth*int(currentSettings.Options[copyCurrentSettingIndex])), 49, int16(segmentWidth), 8, color.RGBA{0, 0, 0, 255})
 			display.Display()
 		} else if currentSettings.Options[3] == displayModeChange {
+
 			if changedEncoder >= 0 && changedEncoder < len(encoders) {
+
 				if lastDisplayedEncoder != changedEncoderState {
 					// display.ClearDisplay()
 					display.ClearDisplay()
@@ -122,7 +124,7 @@ func displayLoop() {
 					display.Display()
 
 				}
-				// println("displaying encoder", changedEncoder+1, "position", position)
+				//println("displaying encoder", changedEncoder+1, "position", changedEncoderState.Position)
 			}
 		} else if currentSettings.Options[3] == displayModeAll {
 			if currentEncodersDisplay != lastEncodersDisplay {
@@ -148,6 +150,7 @@ func displayLoop() {
 }
 
 func renderDisplayAll() {
+	//println("rendering all encoders")
 	display.ClearDisplay()
 	display.FillRectangle(0, 0, 128, 64, color.RGBA{255, 255, 255, 255})
 	display.FillRectangle(1, 1, 30, 30, color.RGBA{0, 0, 0, 255})

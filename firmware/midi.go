@@ -29,12 +29,12 @@ func updateMidi() {
 
 	for i := 0; i < len(currentEncoders); i++ {
 		if currentEncoders[i].Position != lastEncoders[i].Position {
-			// println("sending midi for encoder", i+1, "position", currentEncoders[i].Position)
+			// //println("sending midi for encoder", i+1, "position", currentEncoders[i].Position)
 			m.ControlChange(cable, currentChannel, uint8(i), uint8(currentEncoders[i].Position))
 			// lastEncoders[i].Position = currentEncoders[i].Position
 		}
 		if currentEncoders[i].Pressed != lastEncoders[i].Pressed {
-			// println("sending midi for encoder", i+1, "pressed", currentEncoders[i].Pressed)
+			// //println("sending midi for encoder", i+1, "pressed", currentEncoders[i].Pressed)
 			if currentEncoders[i].Pressed {
 				m.ControlChange(cable, currentChannel, uint8(i+8), 127) //send 127 for pressed
 			} else {
@@ -46,6 +46,7 @@ func updateMidi() {
 }
 
 func updateMidiLoop() {
+	// machine.AssignCore(0)
 	time.Sleep(10 * time.Millisecond) //for encoders to init
 	for {
 		time.Sleep(10 * time.Millisecond)
