@@ -160,15 +160,15 @@ func renderDisplayAll() {
 	display.FillRectangle(65, 33, 30, 30, color.RGBA{0, 0, 0, 255})
 	display.FillRectangle(97, 33, 30, 30, color.RGBA{0, 0, 0, 255})
 
-	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 10, 20, strconv.Itoa(currentEncodersDisplay[0].Position), color.RGBA{255, 255, 255, 255})
-	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 42, 20, strconv.Itoa(currentEncodersDisplay[1].Position), color.RGBA{255, 255, 255, 255})
-	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 74, 20, strconv.Itoa(currentEncodersDisplay[2].Position), color.RGBA{255, 255, 255, 255})
-	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 106, 20, strconv.Itoa(currentEncodersDisplay[3].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, int16(16-(len(strconv.Itoa(currentEncodersDisplay[0].Position)))*6), 20, strconv.Itoa(currentEncodersDisplay[0].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, int16(48-(len(strconv.Itoa(currentEncodersDisplay[1].Position)))*6), 20, strconv.Itoa(currentEncodersDisplay[1].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, int16(80-(len(strconv.Itoa(currentEncodersDisplay[2].Position)))*6), 20, strconv.Itoa(currentEncodersDisplay[2].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, int16(112-(len(strconv.Itoa(currentEncodersDisplay[3].Position)))*6), 20, strconv.Itoa(currentEncodersDisplay[3].Position), color.RGBA{255, 255, 255, 255})
 
-	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 10, 52, strconv.Itoa(currentEncodersDisplay[4].Position), color.RGBA{255, 255, 255, 255})
-	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 42, 52, strconv.Itoa(currentEncodersDisplay[5].Position), color.RGBA{255, 255, 255, 255})
-	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 74, 52, strconv.Itoa(currentEncodersDisplay[6].Position), color.RGBA{255, 255, 255, 255})
-	tinyfont.WriteLine(display, &freemono.Regular9pt7b, 106, 52, strconv.Itoa(currentEncodersDisplay[7].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, int16(16-(len(strconv.Itoa(currentEncodersDisplay[4].Position)))*6), 52, strconv.Itoa(currentEncodersDisplay[4].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, int16(48-(len(strconv.Itoa(currentEncodersDisplay[5].Position)))*6), 52, strconv.Itoa(currentEncodersDisplay[5].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, int16(80-(len(strconv.Itoa(currentEncodersDisplay[6].Position)))*6), 52, strconv.Itoa(currentEncodersDisplay[6].Position), color.RGBA{255, 255, 255, 255})
+	tinyfont.WriteLine(display, &freemono.Regular9pt7b, int16(112-(len(strconv.Itoa(currentEncodersDisplay[7].Position)))*6), 52, strconv.Itoa(currentEncodersDisplay[7].Position), color.RGBA{255, 255, 255, 255})
 
 	display.Display()
 

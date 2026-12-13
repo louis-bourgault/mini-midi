@@ -70,6 +70,7 @@ func initEncoders() {
 		} else if initPos == initialValue127 {
 			encoders[i].Position = 127
 		}
+
 	}
 }
 
@@ -168,6 +169,7 @@ func updateEncoders() {
 						if encoders[i].Position < 127 {
 							encoders[i].Position += (int(tempSettings.Options[1]) + 1)
 						}
+
 					}
 					encoders[i].QuarterStep -= 4
 				} else if encoders[i].QuarterStep <= -4 {
@@ -182,6 +184,12 @@ func updateEncoders() {
 					}
 					encoders[i].QuarterStep += 4
 				}
+			}
+
+			if encoders[i].Position < 1 {
+				encoders[i].Position = 1
+			} else if encoders[i].Position > 127 {
+				encoders[i].Position = 127
 			}
 
 			encoders[i].APrev = aState
