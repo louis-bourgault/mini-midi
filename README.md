@@ -24,7 +24,10 @@ Settings that can be changed:
 - MIDI channel - 1 through 16
 - step size for one pulse of the encoder - 1 through 8
 - starting position for encoder values on reboot - 1, 64 or 127
-- display mode. There are 3 display modes: Change shows the state of the last changed encoder, All shows a grid of all encoder values at all times, and Hybrid shows Change mode for a short delay after the last encoder has been changed before going back to All.
+- display mode. There are 3 display modes: 
+  - Change shows the state of the last changed encoder, 
+  - All shows a grid of all encoder values at all times, and 
+  - Hybrid shows Change mode for a short delay after the last encoder has been changed before going back to All.
 
 Settings persist in flash storage over reboots, and auto initialise. They will be saved to flash when you exit the settings panel; that is, when you press next on the last setting
 
@@ -43,18 +46,16 @@ Settings persist in flash storage over reboots, and auto initialise. They will b
 
 I'm not sure whether the board has some problems, my solder joints are bad, or I burnt something by overheating it with a hot iron, but one of my pins wasn't registering on the pico.
 
- I would highly reccomend you check all of the joints on the Pico board with a multimeter **BEFORE** you solder the screen, as it makes it impossible to access some of the joints. Because I didn't do this, I had to solder a bodge wire going from one of the encoders to the Pico pin for it, bypassing the PCB. It's fine, but doesn't look great.
+I would highly reccomend you check all of the joints on the Pico board with a multimeter **BEFORE** you solder the screen, as it makes it impossible to access some of the joints. Because I didn't do this, I had to solder a bodge wire going from one of the encoders to the Pico pin for it, bypassing the PCB. It's fine, but doesn't look great.
 
 ## Firmware
 This project uses TinyGo, a version of Go made for embedded systems with constrained resources. It uses the exact same syntax as go, but with a different compiler, which you'll have to install for your operating system (it's on homebrew if you're on mac, on linux check your package manager and on windows there's an installer).
-
-The RP2040 has 2 32-bit ARM Cortex M0+ cores, running at 133Mhz (overclocking is possible, but not done on this project). The main core handles the USB stack and manages the encoder state, and runs at 1000Hz to do this. The display runs on the second core to not clog up the first one with I2C transactions.
 
 To build and flash (assuming tinygo is on your PATH):
 
 ```zsh
 cd firmware
-tinygo flash -target=pico -scheduler=cores .
+tinygo flash -target=pico .
 ```
 
 Logging output will come through over serial on the USB connection, and can be monitored through the VS Code Serial Monitor. The port will depend on your computer and where you plugged the cable in.
@@ -65,5 +66,8 @@ Another thing that I ran into is that VS Code Intellisense can get a bit annoyed
 ![The soldered board](/img/soldered.jpeg)
 This is the board before being placed in the case, with all the parts soldered on. Note that the Pico is not visible, although you can see solder blobs from its pin headers poking up underneath the screen. This is to save space on the board. The USB C connector is underneath.
 
+[![Demo Video](/img/videothumb.png)](https://youtu.be/9-Bpv_dymTo)
+A demo video showing using the board working. It covers changing settings, basic use, connecting to Ableton over MIDI and assigning actions in MIDI assign mode, and both All and Change views on the display.
+
 ## AI Disclosure
-Minimal AI was used in the design of this system. Hardware design was entirely without AI, and for software AI was used minimally for debugging input handling with the EC11 encoder protocol and fixing race conditions. The rest of the code is all me - look at how janky it is, do you think Claude would write code this badly structured?
+Minimal AI was used in the design of this system. Hardware design was entirely without AI, and for software AI was used minimally for debugging input handling with the EC11 encoder protocol and fixing race conditions/crashes. 
