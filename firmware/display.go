@@ -118,7 +118,10 @@ func displayLoop() {
 					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 0, 25, "E"+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
 					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 64, 25, strconv.Itoa(changedEncoderState.Position), color.RGBA{255, 255, 255, 255})
 					display.FillRectangle(0, 48, 128, 10, color.RGBA{255, 255, 255, 255})
-					barWidth := int16(changedEncoderState.Position) * 64 / 127
+					barWidth := int16(changedEncoderState.Position)
+					if barWidth == 127 {
+						barWidth = 126 //just so that we get a nice white margin at the edge otherwise it just reaches the edge of the screen
+					}
 					display.FillRectangle(1, 49, barWidth, 8, color.RGBA{0, 0, 0, 255})
 					lastDisplayedEncoder = changedEncoderState
 					display.Display()
@@ -138,7 +141,10 @@ func displayLoop() {
 					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 0, 25, "E"+strconv.Itoa(changedEncoder+1), color.RGBA{255, 255, 255, 255})
 					tinyfont.WriteLine(display, &freemono.Regular12pt7b, 64, 25, strconv.Itoa(changedEncoderState.Position), color.RGBA{255, 255, 255, 255})
 					display.FillRectangle(0, 48, 128, 10, color.RGBA{255, 255, 255, 255})
-					barWidth := int16(changedEncoderState.Position) * 64 / 127
+					barWidth := int16(changedEncoderState.Position)
+					if barWidth == 127 {
+						barWidth = 126 //just so that we get a nice white margin at the edge otherwise it just reaches the edge of the screen
+					}
 					display.FillRectangle(1, 49, barWidth, 8, color.RGBA{0, 0, 0, 255})
 					display.Display()
 				}
