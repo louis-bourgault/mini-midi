@@ -72,6 +72,8 @@ Another thing that I ran into is that VS Code Intellisense can get a bit annoyed
 [![Demo Video](/img/videothumb.png)](https://youtu.be/9-Bpv_dymTo)
 A [demo video](https://youtu.be/9-Bpv_dymTo) showing using the board working. It covers changing settings, basic use, connecting to Ableton over MIDI and assigning actions in MIDI assign mode, and both All and Change views on the display.
 
+Video was taken before case was 3d printed
+
 ## Gallery
 
 ![The soldered board](/img/soldered.jpeg)
