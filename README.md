@@ -63,11 +63,14 @@ Logging output will come through over serial on the USB connection, and can be m
 Another thing that I ran into is that VS Code Intellisense can get a bit annoyed with tinygo specific imports and functions like `machine` for GPIOs. Install the Tinygo extention from the marketplace, and then on the bottom toolbar of the editor click on Tinygo and set the target board to Pico. It writes some stuff to your `.vscode/settings.json` to make the Go language server behave nicely
 
 ## Gallery
+
+![Finished Product](/img/diagonalfinished.jpg)
+
 ![The soldered board](/img/soldered.jpeg)
 This is the board before being placed in the case, with all the parts soldered on. Note that the Pico is not visible, although you can see solder blobs from its pin headers poking up underneath the screen. This is to save space on the board. The USB C connector is underneath.
 
 [![Demo Video](/img/videothumb.png)](https://youtu.be/9-Bpv_dymTo)
-A demo video showing using the board working. It covers changing settings, basic use, connecting to Ableton over MIDI and assigning actions in MIDI assign mode, and both All and Change views on the display.
+A [demo video](https://youtu.be/9-Bpv_dymTo) showing using the board working. It covers changing settings, basic use, connecting to Ableton over MIDI and assigning actions in MIDI assign mode, and both All and Change views on the display.
 
 ## AI Disclosure
 Minimal AI was used in the design of this system. Hardware design was entirely without AI, and for software AI was used minimally for debugging input handling with the EC11 encoder protocol and fixing race conditions/crashes. 
